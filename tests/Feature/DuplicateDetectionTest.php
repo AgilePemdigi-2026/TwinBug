@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\BugSeverity;
 use App\Enums\DetectionStatus;
+use App\Enums\NormalizationStatus;
 use App\Enums\UserRole;
 use App\Jobs\AnalyzeBugReport;
 use App\Models\Application;
@@ -123,7 +124,7 @@ class DuplicateDetectionTest extends TestCase
         });
 
         $job = new AnalyzeBugReport($source);
-        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher());
+        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher);
 
         $this->assertSame(DetectionStatus::Completed, $source->fresh()->detection_status);
         $this->assertSame(0.5097, $source->fresh()->detection_threshold);
@@ -153,7 +154,7 @@ class DuplicateDetectionTest extends TestCase
         ]);
 
         $job = new AnalyzeBugReport($source);
-        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher());
+        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher);
 
         $this->assertSame(DetectionStatus::Completed, $source->fresh()->detection_status);
         $this->assertSame(0.50, $source->fresh()->detection_threshold);
@@ -176,7 +177,7 @@ class DuplicateDetectionTest extends TestCase
         $job = new AnalyzeBugReport($source);
 
         try {
-            $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher());
+            $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher);
         } catch (\Throwable $e) {
             $job->failed($e);
         }
@@ -201,7 +202,7 @@ class DuplicateDetectionTest extends TestCase
         $job = new AnalyzeBugReport($source);
 
         try {
-            $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher());
+            $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher);
         } catch (\Throwable $e) {
             $job->failed($e);
         }
@@ -237,7 +238,7 @@ class DuplicateDetectionTest extends TestCase
         ]);
 
         $job = new AnalyzeBugReport($source);
-        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher());
+        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher);
 
         $this->assertArrayNotHasKey('threshold', $captured);
         $this->assertSame('', $captured['description']);
@@ -273,7 +274,7 @@ class DuplicateDetectionTest extends TestCase
         ]);
 
         $job = new AnalyzeBugReport($source);
-        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher());
+        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher);
 
         $this->assertStringContainsString(
             'Konteks visual screenshot: Screenshot menampilkan halaman checkout.',
@@ -315,7 +316,7 @@ class DuplicateDetectionTest extends TestCase
         ]);
 
         $job = new AnalyzeBugReport($source);
-        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher());
+        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher);
 
         $this->assertStringContainsString('Deskripsi sumber.', $captured['description']);
         $this->assertStringContainsString('Teks hasil OCR dari screenshot.', $captured['description']);
@@ -340,7 +341,7 @@ class DuplicateDetectionTest extends TestCase
         ]);
 
         $job = new AnalyzeBugReport($source);
-        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher());
+        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher);
 
         $this->assertSame('Deskripsi asli.', $captured['description']);
     }
@@ -371,7 +372,7 @@ class DuplicateDetectionTest extends TestCase
         ]);
 
         $job = new AnalyzeBugReport($source);
-        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher());
+        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher);
 
         $candidates = collect($captured['candidates'])->keyBy('id');
         $this->assertStringContainsString('Teks OCR kandidat.', $candidates[$candidateWithOcr->id]['description']);
@@ -403,7 +404,7 @@ class DuplicateDetectionTest extends TestCase
         ]);
 
         $job = new AnalyzeBugReport($source);
-        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher());
+        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher);
 
         $candidateIds = array_map(fn (array $c) => (int) $c['id'], $captured['candidates']);
         $this->assertNotContains($source->id, $candidateIds);
@@ -438,7 +439,7 @@ class DuplicateDetectionTest extends TestCase
         }
 
         $job = new AnalyzeBugReport($source);
-        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher());
+        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher);
 
         $this->assertSame(3, count($captured['candidates']));
     }
@@ -465,11 +466,117 @@ class DuplicateDetectionTest extends TestCase
         });
 
         $job = new AnalyzeBugReport($source);
-        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher());
-        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher());
+        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher);
+        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher);
 
         $this->assertCount(1, $source->fresh()->detectionResults);
         $this->assertSame(DetectionStatus::Completed, $source->fresh()->detection_status);
+    }
+
+    public function test_normalized_text_is_used_in_detect_payload(): void
+    {
+        config([
+            'detection.normalization_enabled' => true,
+            'services.normalization.url' => 'http://normalization.test/v1/chat/completions',
+            'services.normalization.key' => 'normalization-key',
+            'services.normalization.model' => 'gpt-4o-mini',
+        ]);
+
+        $captured = null;
+        Http::fake(function ($request) use (&$captured) {
+            if (str_contains($request->url(), 'normalization.test')) {
+                return Http::response([
+                    'choices' => [['message' => ['content' => 'Teks kanonik hasil normalisasi.']]],
+                ], 200);
+            }
+
+            $captured = json_decode($request->body(), true);
+
+            return Http::response(['threshold_used' => 0.5, 'results' => []], 200);
+        });
+
+        $application = Application::factory()->create();
+        $source = $this->createBugReport($application, [
+            'title' => 'Sumber normalisasi',
+            'description' => 'Deskripsi asli sumber.',
+        ]);
+
+        $job = new AnalyzeBugReport($source);
+        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher);
+
+        $source->refresh();
+
+        $this->assertSame(NormalizationStatus::Completed, $source->normalization_status);
+        $this->assertSame('Teks kanonik hasil normalisasi.', $source->normalized_text);
+        $this->assertSame('gpt-4o-mini', $source->normalization_model);
+        $this->assertNotNull($source->normalized_at);
+        $this->assertSame('Teks kanonik hasil normalisasi.', $captured['description']);
+        $this->assertStringNotContainsString('Deskripsi asli sumber.', $captured['description']);
+    }
+
+    public function test_normalization_failure_falls_back_to_raw_text(): void
+    {
+        config([
+            'detection.normalization_enabled' => true,
+            'services.normalization.url' => 'http://normalization.test/v1/chat/completions',
+            'services.normalization.key' => 'normalization-key',
+        ]);
+
+        $captured = null;
+        Http::fake(function ($request) use (&$captured) {
+            if (str_contains($request->url(), 'normalization.test')) {
+                return Http::response(['error' => 'normalization failed'], 500);
+            }
+
+            $captured = json_decode($request->body(), true);
+
+            return Http::response(['threshold_used' => 0.5, 'results' => []], 200);
+        });
+
+        $application = Application::factory()->create();
+        $source = $this->createBugReport($application, [
+            'title' => 'Sumber gagal normalisasi',
+            'description' => 'Deskripsi asli tetap dipakai.',
+        ]);
+
+        $job = new AnalyzeBugReport($source);
+        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher);
+
+        $source->refresh();
+
+        $this->assertSame(NormalizationStatus::Failed, $source->normalization_status);
+        $this->assertNotNull($source->normalization_error);
+        $this->assertSame(DetectionStatus::Completed, $source->detection_status);
+        $this->assertStringContainsString('Deskripsi asli tetap dipakai.', $captured['description']);
+    }
+
+    public function test_normalization_disabled_by_default(): void
+    {
+        $normalizationCalled = false;
+        Http::fake(function ($request) use (&$normalizationCalled) {
+            if (str_contains($request->url(), 'normalization.test')) {
+                $normalizationCalled = true;
+            }
+
+            return Http::response(['threshold_used' => 0.5, 'results' => []], 200);
+        });
+
+        config([
+            'services.normalization.url' => 'http://normalization.test/v1/chat/completions',
+            'services.normalization.key' => 'normalization-key',
+        ]);
+
+        $application = Application::factory()->create();
+        $source = $this->createBugReport($application, [
+            'title' => 'Sumber tanpa normalisasi',
+            'description' => 'Deskripsi asli.',
+        ]);
+
+        $job = new AnalyzeBugReport($source);
+        $job->handle(DuplicateDetectionClient::fromConfig(), ScreenshotAnalysisClient::fromConfig(), new ImageHasher);
+
+        $this->assertFalse($normalizationCalled);
+        $this->assertSame(NormalizationStatus::Pending, $source->fresh()->normalization_status);
     }
 
     public function test_report_is_saved_even_when_service_is_down(): void

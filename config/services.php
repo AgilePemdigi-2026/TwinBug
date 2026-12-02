@@ -52,4 +52,13 @@ return [
         'timeout' => (int) env('VISION_SERVICE_TIMEOUT', 60),
     ],
 
+    'normalization' => [
+        'url' => env('NORMALIZATION_SERVICE_URL', env('VISION_SERVICE_URL', 'https://api.openai.com/v1/chat/completions')),
+        'key' => env('NORMALIZATION_SERVICE_KEY', env('VISION_SERVICE_KEY')),
+        'model' => env('NORMALIZATION_SERVICE_MODEL', 'gpt-4o-mini'),
+        'timeout' => (int) env('NORMALIZATION_SERVICE_TIMEOUT', 30),
+        'max_input_chars' => (int) env('NORMALIZATION_MAX_INPUT_CHARS', 4000),
+        'max_output_chars' => (int) env('NORMALIZATION_MAX_OUTPUT_CHARS', 1200),
+    ],
+
 ];

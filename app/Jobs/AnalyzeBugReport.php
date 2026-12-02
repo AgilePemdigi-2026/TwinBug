@@ -3,10 +3,11 @@
 namespace App\Jobs;
 
 use App\Enums\DetectionStatus;
+use App\Enums\NormalizationStatus;
 use App\Enums\OcrStatus;
 use App\Models\BugReport;
 use App\Models\DetectionResult;
-use App\Jobs\ExtractScreenshotText;
+use App\Services\BugReportNormalizationClient;
 use App\Services\DuplicateDetectionClient;
 use App\Services\ImageHasher;
 use App\Services\ScreenshotAnalysisClient;
@@ -50,9 +51,11 @@ class AnalyzeBugReport implements ShouldQueue
     /**
      * Execute the job.
      */
-    public function handle(DuplicateDetectionClient $client, ScreenshotAnalysisClient $vision, ImageHasher $hasher): void
+    public function handle(DuplicateDetectionClient $client, ScreenshotAnalysisClient $vision, ImageHasher $hasher, ?BugReportNormalizationClient $normalization = null): void
     {
         $this->bugReport->refresh();
+
+        $normalization ??= BugReportNormalizationClient::fromConfig();
 
         // --- OCR step (best-effort, never blocks duplicate detection) ---
         if ($this->bugReport->ocrIsPending()) {
@@ -95,6 +98,8 @@ class AnalyzeBugReport implements ShouldQueue
         ]);
 
         $this->ensureImageDescription($vision);
+
+        $this->normalizeText($normalization);
 
         $applicationId = $this->bugReport->application_id;
 
@@ -256,12 +261,54 @@ class AnalyzeBugReport implements ShouldQueue
     }
 
     /**
+     * Normalize the report text before similarity comparison (best-effort).
+     */
+    private function normalizeText(BugReportNormalizationClient $normalization): void
+    {
+        if (! config('detection.normalization_enabled', false)) {
+            return;
+        }
+
+        if (! $this->bugReport->normalizationIsPending() || ! $normalization->configured()) {
+            return;
+        }
+
+        $this->bugReport->update([
+            'normalization_status' => NormalizationStatus::Processing->value,
+            'normalization_error' => null,
+        ]);
+
+        try {
+            $text = $normalization->normalize($this->bugReport);
+
+            $this->bugReport->update([
+                'normalized_text' => $text,
+                'normalization_status' => NormalizationStatus::Completed->value,
+                'normalization_model' => $normalization->config()['model'],
+                'normalized_at' => now(),
+            ]);
+        } catch (Throwable $e) {
+            $this->bugReport->update([
+                'normalization_status' => NormalizationStatus::Failed->value,
+                'normalization_error' => $e->getMessage(),
+            ]);
+
+            Log::warning('Bug report normalization failed for report {id}', [
+                'id' => $this->bugReport->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    /**
      * Build the text sent to the similarity model, including visual context.
      * Appends OCR text (if available) to the description.
      */
     private function similarityText(BugReport $report): string
     {
-        $description = $report->description ?? '';
+        $description = $report->hasNormalizedText()
+            ? $report->normalized_text
+            : ($report->description ?? '');
 
         if ($report->hasOcrText()) {
             $description = trim($description.' '.$report->ocr_text);

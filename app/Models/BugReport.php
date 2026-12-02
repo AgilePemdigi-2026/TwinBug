@@ -6,6 +6,7 @@ use App\Enums\BugResolution;
 use App\Enums\BugSeverity;
 use App\Enums\BugStatus;
 use App\Enums\DetectionStatus;
+use App\Enums\NormalizationStatus;
 use App\Enums\OcrStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -46,6 +47,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'ocr_text',
     'ocr_status',
     'ocr_error',
+    'normalized_text',
+    'normalization_status',
+    'normalization_error',
+    'normalization_model',
+    'normalized_at',
     'screenshot_hash',
 ])]
 class BugReport extends Model
@@ -79,6 +85,8 @@ class BugReport extends Model
             'resolved_at' => 'datetime',
             'closed_at' => 'datetime',
             'ocr_status' => OcrStatus::class,
+            'normalization_status' => NormalizationStatus::class,
+            'normalized_at' => 'datetime',
         ];
     }
 
@@ -164,6 +172,22 @@ class BugReport extends Model
     public function ocrIsPending(): bool
     {
         return ! in_array($this->ocr_status, [OcrStatus::Completed, OcrStatus::Failed, OcrStatus::Skipped]);
+    }
+
+    public function hasNormalizedText(): bool
+    {
+        return filled($this->normalized_text);
+    }
+
+    public function normalizationIsPending(): bool
+    {
+        return $this->hasNormalizationSource()
+            && ! in_array($this->normalization_status, [NormalizationStatus::Completed, NormalizationStatus::Failed, NormalizationStatus::Skipped], true);
+    }
+
+    public function hasNormalizationSource(): bool
+    {
+        return filled($this->title) || filled($this->description);
     }
 
     /**

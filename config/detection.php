@@ -51,4 +51,6 @@ return [
     'image_match_max_candidates' => (int) env('DETECTION_IMAGE_MAX_CANDIDATES', 500),
     'uniformity_variance_threshold' => (float) env('DETECTION_UNIFORMITY_VARIANCE_THRESHOLD', 10.0),
 
+    'normalization_enabled' => (bool) env('DETECTION_NORMALIZATION_ENABLED', false),
+
 ];
