@@ -4,10 +4,12 @@ namespace Features\Bootstrap;
 
 use App\Enums\BugSeverity;
 use App\Enums\BugStatus;
+use App\Enums\DetectionStatus;
 use App\Enums\UserRole;
 use App\Mail\OtpVerificationCode;
 use App\Models\Application;
 use App\Models\BugReport;
+use App\Models\DetectionResult;
 use App\Models\User;
 use Behat\Behat\Context\Context;
 use Behat\Hook\AfterScenario;
@@ -71,6 +73,8 @@ class AppContext implements Context
 
     protected static ?LaravelApplication $application = null;
 
+    private static string $defaultLocale = 'en';
+
     protected $app;
 
     private string $currentPage = '/';
@@ -94,12 +98,19 @@ class AppContext implements Context
 
     private ?BugReport $currentReport = null;
 
+    private ?BugReport $detectionReport = null;
+
+    private ?BugReport $detectionCandidate = null;
+
     private ?User $user = null;
 
     #[BeforeScenario]
     public function bootScenario(): void
     {
         $this->app = self::application();
+
+        // Locale leaks across scenarios once a request runs ApplyUserPreferences.
+        $this->app->setLocale(self::$defaultLocale);
 
         Mail::fake();
         Storage::fake('public');
@@ -120,6 +131,8 @@ class AppContext implements Context
         $this->followedResponse = null;
         $this->submitHadErrors = false;
         $this->currentReport = null;
+        $this->detectionReport = null;
+        $this->detectionCandidate = null;
         $this->user = null;
     }
 
@@ -179,6 +192,52 @@ class AppContext implements Context
     public function iHaveSubmittedABugReportWithStatus(string $title, string $status): void
     {
         $this->createReport($title, $this->statusFromLabel($status));
+    }
+
+    #[Given('a bug report :title with completed detection and similar reports')]
+    public function aBugReportWithCompletedDetectionAndSimilarReports(string $title): void
+    {
+        $source = $this->createDetectionReport($title, DetectionStatus::Completed, [
+            'detection_threshold' => 0.5,
+            'detected_at' => now(),
+            'screenshot_path' => 'screenshots/source.png',
+            'image_description' => 'Halaman checkout menampilkan tombol submit yang tidak merespon.',
+        ]);
+
+        $candidate = $this->createDetectionReport('Tombol checkout tidak merespon', DetectionStatus::Completed, [
+            'screenshot_path' => 'screenshots/candidate.png',
+            'image_description' => 'Halaman checkout menampilkan tombol pembayaran yang tidak merespon.',
+        ]);
+
+        DetectionResult::create([
+            'bug_report_id' => $source->id,
+            'candidate_report_id' => $candidate->id,
+            'rank' => 1,
+            'text_score' => 0.92,
+            'image_score' => 0.84,
+            'model' => 'paraphrase-multilingual-MiniLM-L12-v2',
+        ]);
+
+        $this->detectionReport = $source;
+    }
+
+    #[Given('a bug report :title with completed detection and no similar reports')]
+    public function aBugReportWithCompletedDetectionAndNoSimilarReports(string $title): void
+    {
+        $this->detectionReport = $this->createDetectionReport($title, DetectionStatus::Completed, [
+            'detection_threshold' => 0.5,
+            'detected_at' => now(),
+        ]);
+    }
+
+    #[Given('a bug report :title with detection status :status')]
+    public function aBugReportWithDetectionStatus(string $title, string $status): void
+    {
+        $detectionStatus = DetectionStatus::tryFrom(strtolower($status));
+
+        Assert::assertNotNull($detectionStatus, "Status deteksi [{$status}] tidak dikenal.");
+
+        $this->detectionReport = $this->createDetectionReport($title, $detectionStatus);
     }
 
     #[Given('I am on the :page page')]
@@ -278,6 +337,32 @@ class AppContext implements Context
         $this->response = $this->get(route('bug-reports.show', $report));
     }
 
+    #[When('I open the detection results of that bug report')]
+    public function iOpenTheDetectionResults(): void
+    {
+        Assert::assertNotNull($this->detectionReport, 'Belum ada laporan dengan hasil deteksi.');
+
+        $this->response = $this->get(route('report.detection_result', $this->detectionReport));
+
+        Assert::assertSame(200, $this->response->getStatusCode(), 'Halaman hasil deteksi tidak dapat dibuka.');
+    }
+
+    #[When('I click on a similar report :title')]
+    public function iClickOnASimilarReport(string $title): void
+    {
+        Assert::assertNotNull($this->detectionReport, 'Belum ada laporan dengan hasil deteksi.');
+
+        $candidate = BugReport::where('title', $title)->first();
+
+        Assert::assertNotNull($candidate, "Laporan serupa dengan judul [{$title}] tidak ditemukan.");
+
+        $this->detectionCandidate = $candidate;
+        $this->response = $this->get(route('report.detection_result', [
+            'bugReport' => $this->detectionReport,
+            'candidate' => $candidate->id,
+        ]));
+    }
+
     #[When('I select filter :label with :value')]
     public function iSelectFilter(string $label, string $value): void
     {
@@ -331,6 +416,7 @@ class AppContext implements Context
     }
 
     #[Then('/^each report should display "([^"]+)", "([^"]+)", and "([^"]+)"$/')]
+    #[Then('/^each result should display "([^"]+)", "([^"]+)", and "([^"]+)"$/')]
     public function eachReportShouldDisplay(string $first, string $second, string $third): void
     {
         $this->page()->assertSeeText([$first, $second, $third]);
@@ -371,6 +457,36 @@ class AppContext implements Context
         }
     }
 
+    #[Then('I should see the text similarity score and image similarity score of the comparison')]
+    public function iShouldSeeTheSimilarityScores(): void
+    {
+        Assert::assertNotNull($this->detectionCandidate, 'Belum ada laporan serupa yang dibuka.');
+
+        $this->page()->assertSeeText([
+            'Text similarity',
+            'Image similarity',
+            '92%',
+            '84%',
+        ]);
+    }
+
+    #[Then('I should see the screenshots of both reports side by side')]
+    public function iShouldSeeTheScreenshotsSideBySide(): void
+    {
+        Assert::assertNotNull($this->detectionCandidate, 'Belum ada laporan serupa yang dibuka.');
+
+        $page = $this->page();
+        $page->assertSeeText(['New bug report', 'Historical bug report']);
+        $page->assertSee(asset('storage/screenshots/source.png'));
+        $page->assertSee(asset('storage/screenshots/candidate.png'));
+    }
+
+    #[Then('I should see a list of :label')]
+    public function iShouldSeeAListOf(string $label): void
+    {
+        $this->page()->assertSeeText($label);
+    }
+
     private function loginAs(UserRole $role): void
     {
         $this->user = User::factory()->create(['role' => $role]);
@@ -395,6 +511,25 @@ class AppContext implements Context
             'screenshot_size' => 204800,
             'screenshot_dimensions' => '1280A-720',
         ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    private function createDetectionReport(string $title, DetectionStatus $status, array $attributes = []): BugReport
+    {
+        Assert::assertNotNull($this->user, 'Langkah ini membutuhkan pengguna yang sudah masuk.');
+
+        return BugReport::create(array_merge([
+            'user_id' => $this->user->id,
+            'application_id' => $this->user->application_id,
+            'title' => $title,
+            'module' => 'Checkout & Pembayaran',
+            'description' => 'Deskripsi laporan bug untuk pengujian deteksi duplikasi.',
+            'severity' => BugSeverity::Medium->value,
+            'status' => BugStatus::Open->value,
+            'detection_status' => $status->value,
+        ], $attributes));
     }
 
     private function page(): TestResponse
@@ -474,6 +609,8 @@ class AppContext implements Context
 
         $app = require $basePath.'/bootstrap/app.php';
         $app->make(Kernel::class)->bootstrap();
+
+        self::$defaultLocale = $app->getLocale();
 
         // Behat owns the process error/exception handlers; keep Laravel from hijacking them.
         restore_error_handler();

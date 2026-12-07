@@ -11,13 +11,13 @@ Feature: View Report History
     And I am on the "/bug-reports?scope=my" page
     When the page loads
     Then I should see a list of my submitted bug reports
-    And each report should display "Judul & Ringkasan Bug", "Status", and "Tanggal Lapor"
+    And each report should display "Bug title", "Status", and "Submission date"
 
   Scenario: View Report History (empty state)
     # [ASUMSI] login memakai akun Reporter yang belum punya laporan
     Given I am on the "/bug-reports" page
     When the page loads
-    Then I should see the message "Sistem belum memiliki catatan laporan bug aktif."
+    Then I should see the message "No bug reports found"
 
   Scenario: View Report Detail
     Given I have submitted a bug report "Tombol submit tidak berfungsi"

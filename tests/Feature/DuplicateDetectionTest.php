@@ -562,6 +562,7 @@ class DuplicateDetectionTest extends TestCase
         });
 
         config([
+            'detection.normalization_enabled' => false,
             'services.normalization.url' => 'http://normalization.test/v1/chat/completions',
             'services.normalization.key' => 'normalization-key',
         ]);
