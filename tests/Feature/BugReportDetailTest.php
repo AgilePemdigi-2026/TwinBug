@@ -48,7 +48,7 @@ class BugReportDetailTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee(route('bug-reports.show', $report));
-        $response->assertSee('Lihat Detail');
+        $response->assertSee('Detail');
         $response->assertSee('Checkout gagal saat memilih metode QRIS');
         $response->assertSee('Kode QRIS tidak muncul setelah tombol bayar diklik.');
     }

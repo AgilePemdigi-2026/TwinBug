@@ -22,7 +22,7 @@ class BugReportTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee(route('bug-reports.create'));
-        $response->assertSee('Create new report');
+        $response->assertSee('+ Buat Laporan Bug Baru');
     }
 
     public function test_guest_is_redirected_from_create_bug_report_page(): void

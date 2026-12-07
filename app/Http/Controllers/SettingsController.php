@@ -74,7 +74,7 @@ class SettingsController extends Controller
 
         return redirect()
             ->route('settings', ['tab' => $validated['active_tab'] ?? 'general'])
-            ->with('status', 'settings-updated');
+            ->with('status', 'Pengaturan akun berhasil diperbarui.');
     }
 
     /**
@@ -94,6 +94,6 @@ class SettingsController extends Controller
 
         return redirect()
             ->route('settings', ['tab' => $request->input('active_tab', 'general')])
-            ->with('status', 'settings-reset');
+            ->with('status', 'Pengaturan dikembalikan ke nilai awal.');
     }
 }

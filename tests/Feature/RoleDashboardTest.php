@@ -32,14 +32,14 @@ class RoleDashboardTest extends TestCase
         $response = $this->actingAs($reporter)->get(route('dashboard'));
 
         $response->assertStatus(200);
-        $response->assertSee('Welcome back');
-        $response->assertSee('Total reports');
-        $response->assertSee('Recent activity');
-        $response->assertSee('Status overview');
+        $response->assertSee('Halo, Reporter Utama');
+        $response->assertSee('Total Laporan');
+        $response->assertSee('Histori Laporan Saya');
+        $response->assertSee('Distribusi Status Laporan Saya');
         $response->assertSee('Bug milik reporter utama');
         $response->assertDontSee('Bug milik reporter lain');
         $response->assertDontSee('Triage queue');
-        $response->assertSee('Create new report');
+        $response->assertSee('+ Buat Laporan Bug Baru');
     }
 
     public function test_developer_dashboard_shows_global_bug_queue(): void

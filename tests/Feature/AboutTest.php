@@ -16,9 +16,9 @@ class AboutTest extends TestCase
         $response = $this->get(route('about'));
 
         $response->assertOk();
-        $response->assertSee('Membangun Ekosistem Pelaporan Bug');
-        $response->assertSee('Universitas Airlangga');
-        $response->assertSee('Masuk ke Sistem');
+        $response->assertSee('Meet the Team Behind TwinBug');
+        $response->assertSee('Our Product');
+        $response->assertSee('Masuk');
     }
 
     public function test_about_page_can_be_accessed_by_authenticated_users(): void
@@ -30,8 +30,8 @@ class AboutTest extends TestCase
         $response = $this->actingAs($reporter)->get(route('about'));
 
         $response->assertOk();
-        $response->assertSee('Membangun Ekosistem Pelaporan Bug');
-        $response->assertSee('+ Buat Laporan Bug');
+        $response->assertSee('Meet the Team Behind TwinBug');
+        $response->assertSee('About Us');
         $response->assertSee($reporter->name);
     }
 
