@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'severity',
     'status',
     'resolution',
+    'resolution_note',
     'environment',
     'steps_to_reproduce',
     'expected_result',

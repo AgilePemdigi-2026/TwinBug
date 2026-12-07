@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\BugResolution;
 use App\Enums\BugSeverity;
 use App\Enums\BugStatus;
 use App\Enums\UserRole;
@@ -222,6 +223,152 @@ class BugReportStatusTest extends TestCase
             ->assertSee('Terbuka')
             ->assertSee('Diproses')
             ->assertSee($developer->name);
+    }
+
+    public function test_developer_can_mark_a_report_as_duplicate_from_open_status(): void
+    {
+        $reporter = User::factory()->create();
+        $candidate = $this->createReportFor($reporter, 'Tombol bayar tidak merespons');
+        $report = $this->createReportFor($reporter, 'Checkout gagal saat memilih metode QRIS');
+        $developer = $this->developerFor($report);
+
+        $this->actingAs($developer)
+            ->patch(route('bug-reports.status.update', $report), [
+                'action' => 'duplicate',
+                'duplicate_of_id' => $candidate->id,
+                'resolution_note' => 'Sama dengan BUG-'.$candidate->id.'.',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $report->refresh();
+
+        $this->assertSame(BugStatus::Resolved, $report->status);
+        $this->assertSame($candidate->id, $report->duplicate_of_id);
+        $this->assertSame(BugResolution::Duplicate, $report->resolution);
+        $this->assertSame('Sama dengan BUG-'.$candidate->id.'.', $report->resolution_note);
+        $this->assertNotNull($report->resolved_at);
+        $this->assertDatabaseHas('bug_report_status_histories', [
+            'bug_report_id' => $report->id,
+            'from_status' => BugStatus::Open->value,
+            'to_status' => BugStatus::Resolved->value,
+        ]);
+    }
+
+    public function test_saving_review_notes_keeps_the_current_status(): void
+    {
+        $report = $this->createReport(BugStatus::InProgress);
+        $developer = $this->developerFor($report);
+
+        $this->actingAs($developer)
+            ->patch(route('bug-reports.status.update', $report), [
+                'action' => 'notes',
+                'resolution_note' => 'Sudah dicek pada build terbaru.',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', 'Catatan review berhasil disimpan.');
+
+        $report->refresh();
+
+        $this->assertSame(BugStatus::InProgress, $report->status);
+        $this->assertSame('Sudah dicek pada build terbaru.', $report->resolution_note);
+        $this->assertDatabaseCount('bug_report_status_histories', 0);
+    }
+
+    public function test_confirming_a_report_as_new_bug_clears_the_duplicate_link(): void
+    {
+        $reporter = User::factory()->create();
+        $candidate = $this->createReportFor($reporter, 'Tombol bayar tidak merespons');
+        $report = $this->createReportFor($reporter, 'Checkout gagal saat memilih metode QRIS');
+
+        $report->update([
+            'status' => BugStatus::Resolved,
+            'duplicate_of_id' => $candidate->id,
+            'resolution' => BugResolution::Duplicate,
+            'resolved_at' => now(),
+        ]);
+
+        $developer = $this->developerFor($report);
+
+        $this->actingAs($developer)
+            ->patch(route('bug-reports.status.update', $report), [
+                'action' => 'new_bug',
+                'resolution_note' => 'Ternyata masalah berbeda.',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $report->refresh();
+
+        $this->assertNull($report->duplicate_of_id);
+        $this->assertNull($report->resolution);
+        $this->assertSame(BugStatus::Resolved, $report->status);
+        $this->assertSame('Ternyata masalah berbeda.', $report->resolution_note);
+    }
+
+    public function test_duplicate_candidate_must_belong_to_the_same_application(): void
+    {
+        $report = $this->createReport();
+        $otherApplication = Application::factory()->create();
+        $outsider = User::factory()->create([
+            'application_id' => $otherApplication->id,
+        ]);
+        $otherApplicationReport = $this->createReportFor($outsider, 'Laporan dari aplikasi lain');
+        $developer = $this->developerFor($report);
+
+        $this->actingAs($developer)
+            ->patch(route('bug-reports.status.update', $report), [
+                'action' => 'duplicate',
+                'duplicate_of_id' => $otherApplicationReport->id,
+            ])
+            ->assertSessionHasErrors('duplicate_of_id');
+
+        $report->refresh();
+
+        $this->assertNull($report->duplicate_of_id);
+        $this->assertSame(BugStatus::Open, $report->status);
+    }
+
+    public function test_review_notes_action_requires_a_note(): void
+    {
+        $report = $this->createReport();
+        $developer = $this->developerFor($report);
+
+        $this->actingAs($developer)
+            ->patch(route('bug-reports.status.update', $report), [
+                'action' => 'notes',
+            ])
+            ->assertSessionHasErrors('resolution_note');
+    }
+
+    public function test_closed_report_cannot_be_marked_as_duplicate(): void
+    {
+        $reporter = User::factory()->create();
+        $candidate = $this->createReportFor($reporter, 'Tombol bayar tidak merespons');
+        $report = $this->createReportFor($reporter, 'Checkout gagal saat memilih metode QRIS', BugStatus::Closed);
+        $developer = $this->developerFor($report);
+
+        $this->actingAs($developer)
+            ->patch(route('bug-reports.status.update', $report), [
+                'action' => 'duplicate',
+                'duplicate_of_id' => $candidate->id,
+            ])
+            ->assertSessionHasErrors('status');
+
+        $this->assertNull($report->fresh()->duplicate_of_id);
+    }
+
+    private function createReportFor(User $reporter, string $title, BugStatus $status = BugStatus::Open): BugReport
+    {
+        return BugReport::create([
+            'user_id' => $reporter->id,
+            'application_id' => $reporter->application_id,
+            'title' => $title,
+            'module' => 'Checkout & Pembayaran',
+            'description' => 'Kode QRIS tidak muncul setelah tombol bayar diklik.',
+            'severity' => BugSeverity::High,
+            'status' => $status,
+        ]);
     }
 
     private function createReport(BugStatus $status = BugStatus::Open): BugReport

@@ -120,6 +120,61 @@ class BugReportController extends Controller
      */
     public function updateStatus(UpdateBugReportStatusRequest $request, BugReport $bugReport): RedirectResponse
     {
+        $action = $request->validated('action');
+        $note = $request->validated('resolution_note');
+
+        if ($action === 'notes') {
+            $bugReport->update(['resolution_note' => $note]);
+
+            return back()->with('success', 'Catatan review berhasil disimpan.');
+        }
+
+        if ($action === 'new_bug') {
+            $bugReport->update([
+                'duplicate_of_id' => null,
+                'resolution' => null,
+                'resolution_note' => $note,
+            ]);
+
+            return back()->with('success', 'Laporan ditandai sebagai bug baru, bukan duplikat.');
+        }
+
+        if ($action === 'duplicate') {
+            if ($bugReport->status === BugStatus::Closed) {
+                return back()->withErrors([
+                    'status' => 'Laporan yang sudah ditutup tidak dapat ditandai sebagai duplikat.',
+                ]);
+            }
+
+            $candidate = BugReport::findOrFail($request->validated('duplicate_of_id'));
+
+            DB::transaction(function () use ($bugReport, $candidate, $note): void {
+                $from = $bugReport->status;
+
+                $bugReport->update([
+                    'status' => BugStatus::Resolved,
+                    'duplicate_of_id' => $candidate->id,
+                    'resolution' => BugResolution::Duplicate,
+                    'resolution_note' => $note,
+                    'resolved_at' => now(),
+                    'closed_at' => null,
+                ]);
+
+                if ($from !== BugStatus::Resolved) {
+                    $bugReport->statusHistories()->create([
+                        'changed_by' => request()->user()->id,
+                        'from_status' => $from,
+                        'to_status' => BugStatus::Resolved,
+                    ]);
+                }
+            });
+
+            return back()->with(
+                'success',
+                'Laporan ditandai sebagai duplikat dari BUG-'.$candidate->id.' dan berstatus Diselesaikan.',
+            );
+        }
+
         $target = BugStatus::from($request->validated('status'));
 
         if (! $bugReport->status->canTransitionTo($target)) {

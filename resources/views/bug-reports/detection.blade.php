@@ -302,11 +302,11 @@
                         class="inline-flex h-10 items-center justify-center gap-[7px] rounded-[8px] border-[0.8px] border-[#DCE3DF] bg-white px-[15px] text-[12px] font-semibold leading-[18px] text-[#35433C] transition hover:bg-[#F7F9F8]">
                         <span>Open external ticket</span>
                     </a>
-                    <button type="submit" name="status" value="{{ App\Enums\BugStatus::InProgress->value }}"
+                    <button type="submit" name="action" value="new_bug"
                         class="inline-flex h-10 cursor-pointer items-center justify-center gap-[7px] rounded-[8px] border-[0.8px] border-[#DCE3DF] bg-white px-[15px] text-[12px] font-semibold leading-[18px] text-[#35433C] transition hover:bg-[#F7F9F8]">
                         <span>Reject recommendation</span>
                     </button>
-                    <button type="submit" name="status" value="{{ App\Enums\BugStatus::Resolved->value }}"
+                    <button type="submit" name="action" value="duplicate"
                         class="inline-flex h-10 cursor-pointer items-center justify-center gap-[7px] rounded-[8px] bg-[#A83A36] px-[15px] text-[12px] font-semibold leading-[18px] text-white transition hover:bg-[#8E2F2C]">
                         <span>Link as duplicate</span>
                     </button>
@@ -614,15 +614,15 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 shrink-0 lg:pt-1">
-                    <button type="submit" name="status" value="{{ $bugReport->status->value }}"
+                    <button type="submit" name="action" value="notes"
                         class="inline-flex h-10 cursor-pointer items-center justify-center gap-[7px] rounded-[8px] border-[0.8px] border-[#DCE3DF] bg-white px-[15px] text-[12px] font-semibold leading-[18px] text-[#35433C] transition hover:bg-[#F7F9F8]">
                         <span>Save review notes</span>
                     </button>
-                    <button type="submit" name="status" value="{{ App\Enums\BugStatus::InProgress->value }}"
+                    <button type="submit" name="action" value="new_bug"
                         class="inline-flex h-10 cursor-pointer items-center justify-center gap-[7px] rounded-[8px] border-[0.8px] border-[#DCE3DF] bg-white px-[15px] text-[12px] font-semibold leading-[18px] text-[#35433C] transition hover:bg-[#F7F9F8]">
                         <span>Confirm as new bug</span>
                     </button>
-                    <button type="submit" name="status" value="{{ App\Enums\BugStatus::Resolved->value }}"
+                    <button type="submit" name="action" value="duplicate"
                         class="inline-flex h-10 cursor-pointer items-center justify-center gap-[7px] rounded-[8px] bg-[#A83A36] px-[15px] text-[12px] font-semibold leading-[18px] text-white transition hover:bg-[#8E2F2C]">
                         <span>Mark as duplicate</span>
                     </button>
