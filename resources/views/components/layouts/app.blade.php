@@ -8,6 +8,7 @@
     <title>{{ $title ?? 'TwinBug' }} — TwinBug</title>
     <meta name="description"
         content="{{ $metaDescription ?? 'Sistem deteksi duplikasi bug multimodal berbasis AI untuk tim pengembang.' }}">
+    <x-layouts.fonts />
     <script>
         (function () {
             var theme = document.documentElement.getAttribute('data-theme') || 'light';

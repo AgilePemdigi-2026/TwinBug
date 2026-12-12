@@ -7,9 +7,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'TwinBug' }} — TwinBug</title>
     <meta name="description" content="{{ $metaDescription ?? 'TwinBug helps development teams identify similar bug reports using text and image analysis.' }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <x-layouts.fonts />
     <script>
         (function () {
             var theme = document.documentElement.getAttribute('data-theme') || 'light';
@@ -38,25 +36,25 @@
             </a>
 
             {{-- Desktop Navigation --}}
-            <nav class="hidden md:flex items-center gap-[3px]" aria-label="Landing page navigation">
+            <nav class="hidden md:flex items-center gap-1" aria-label="Landing page navigation">
                 <a href="{{ route('home') }}"
-                    class="flex h-9 items-center justify-center rounded-[7px] px-[11px] text-[10.5px] font-medium leading-4 transition hover:bg-[#F7F9F8] hover:text-[#0D2D22] {{ request()->routeIs('home') ? 'text-[#0D2D22]' : 'text-[#617068]' }}">
+                    class="flex h-9 items-center justify-center rounded-[7px] px-3 text-[13px] font-medium leading-4 transition hover:bg-[#F7F9F8] hover:text-[#0D2D22] {{ request()->routeIs('home') ? 'text-[#0D2D22]' : 'text-[#617068]' }}">
                     Home
                 </a>
                 <a href="#about"
-                    class="flex h-9 items-center justify-center rounded-[7px] px-[11px] text-[10.5px] font-medium leading-4 text-[#617068] transition hover:bg-[#F7F9F8] hover:text-[#0D2D22]">
+                    class="flex h-9 items-center justify-center rounded-[7px] px-3 text-[13px] font-medium leading-4 text-[#617068] transition hover:bg-[#F7F9F8] hover:text-[#0D2D22]">
                     About Us
                 </a>
                 <a href="#how-it-works"
-                    class="flex h-9 items-center justify-center rounded-[7px] px-[11px] text-[10.5px] font-medium leading-4 text-[#617068] transition hover:bg-[#F7F9F8] hover:text-[#0D2D22]">
+                    class="flex h-9 items-center justify-center rounded-[7px] px-3 text-[13px] font-medium leading-4 text-[#617068] transition hover:bg-[#F7F9F8] hover:text-[#0D2D22]">
                     How It Works
                 </a>
                 <a href="#features"
-                    class="flex h-9 items-center justify-center rounded-[7px] px-[11px] text-[10.5px] font-medium leading-4 text-[#617068] transition hover:bg-[#F7F9F8] hover:text-[#0D2D22]">
+                    class="flex h-9 items-center justify-center rounded-[7px] px-3 text-[13px] font-medium leading-4 text-[#617068] transition hover:bg-[#F7F9F8] hover:text-[#0D2D22]">
                     Features
                 </a>
                 <a href="#faq"
-                    class="flex h-9 items-center justify-center rounded-[7px] px-[11px] text-[10.5px] font-medium leading-4 text-[#617068] transition hover:bg-[#F7F9F8] hover:text-[#0D2D22]">
+                    class="flex h-9 items-center justify-center rounded-[7px] px-3 text-[13px] font-medium leading-4 text-[#617068] transition hover:bg-[#F7F9F8] hover:text-[#0D2D22]">
                     FAQ
                 </a>
             </nav>
@@ -64,11 +62,11 @@
             {{-- Desktop Auth Buttons --}}
             <div class="hidden md:flex shrink-0 items-center gap-2">
                 <a href="{{ route('login') }}"
-                    class="inline-flex h-10 items-center justify-center rounded-[8px] border-[0.8px] border-[#DCE3DF] bg-white px-[15px] text-[12px] font-semibold leading-[18px] text-[#35433C] transition hover:bg-[#F7F9F8]">
+                    class="inline-flex h-10 items-center justify-center rounded-[8px] border-[0.8px] border-[#DCE3DF] bg-white px-[15px] text-[13px] font-semibold leading-[18px] text-[#35433C] transition hover:bg-[#F7F9F8]">
                     Login
                 </a>
                 <a href="{{ route('register') }}"
-                    class="inline-flex h-10 items-center justify-center rounded-[8px] bg-[#123C2E] px-[15px] text-[12px] font-semibold leading-[18px] text-white shadow-[0_3px_8px_rgba(18,60,46,0.16)] transition hover:bg-[#0D2D22]">
+                    class="inline-flex h-10 items-center justify-center rounded-[8px] bg-[#123C2E] px-[15px] text-[13px] font-semibold leading-[18px] text-white shadow-[0_3px_8px_rgba(18,60,46,0.16)] transition hover:bg-[#0D2D22]">
                     Register
                 </a>
             </div>

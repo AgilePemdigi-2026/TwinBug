@@ -4,13 +4,13 @@
 
         {{-- Hero Section --}}
         <section class="border-b-[0.8px] border-[#E0E9E4] bg-[#F2F7F4] px-6 pt-[74px] pb-[64px] text-center">
-            <p class="text-[9.5px] font-bold uppercase leading-[14px] tracking-[1.235px] text-[#78B597]">
+            <p class="text-[11px] font-bold uppercase leading-[16px] tracking-[1.2px] text-[#78B597]">
                 Help center
             </p>
-            <h1 class="mx-auto mt-[15px] max-w-3xl text-[40px] font-normal leading-[1.08] tracking-[-2.2px] text-[#13241C] sm:text-[54px] sm:leading-[57px]">
+            <h1 class="mx-auto mt-[15px] max-w-3xl text-[36px] font-bold leading-[1.12] tracking-[-1.4px] text-[#13241C] sm:text-[48px] sm:leading-[54px]">
                 Frequently Asked Questions
             </h1>
-            <p class="mx-auto mt-[10px] max-w-xl text-[12.5px] leading-[19px] text-[#67736D]">
+            <p class="mx-auto mt-[12px] max-w-xl text-[15px] leading-[22px] text-[#67736D]">
                 Find answers to common questions about using TwinBug.
             </p>
 
@@ -22,7 +22,7 @@
                         type="text"
                         id="faq-search"
                         placeholder="Search for questions or topics..."
-                        class="w-full bg-transparent text-[11.5px] text-[#24322B] placeholder:text-[#A4ADA8] focus:outline-none"
+                        class="w-full bg-transparent text-[14px] text-[#24322B] placeholder:text-[#A4ADA8] focus:outline-none"
                     >
                 </label>
             </div>
@@ -32,7 +32,7 @@
         <section class="mx-auto max-w-[1030px] px-6 pt-[52px] pb-[70px]">
 
             {{-- Category Filter Pills --}}
-            <div role="tablist" aria-label="FAQ categories" class="flex flex-wrap items-center gap-[7px] border-b-[0.8px] border-[#E2E8E5] pb-[25px]">
+            <div role="tablist" aria-label="FAQ categories" class="flex flex-wrap items-center gap-[8px] border-b-[0.8px] border-[#E2E8E5] pb-[25px]">
                 @foreach ($categories as $key => $label)
                     @php
                         $isAll = $key === 'all';
@@ -45,7 +45,7 @@
                         data-category-filter="{{ $key }}"
                         data-category-title="{{ $displayLabel }}"
                         @class([
-                            'faq-category-btn inline-flex h-[31.85px] cursor-pointer items-center justify-center rounded-full border-[0.8px] px-[11px] text-[9.5px] font-semibold leading-[14px] transition',
+                            'faq-category-btn inline-flex h-[34px] cursor-pointer items-center justify-center rounded-full border-[0.8px] px-[14px] text-[12px] font-semibold leading-[16px] transition',
                             'bg-[#123C2E] border-[#123C2E] text-white' => $isAll,
                             'bg-white border-[#DCE4E0] text-[#65726B] hover:border-[#236B51]' => ! $isAll,
                         ])
@@ -58,10 +58,10 @@
             {{-- Active Category Heading --}}
             <div class="flex items-center justify-between pt-[27px]">
                 <div>
-                    <h2 id="faq-active-heading" class="text-[19px] font-normal leading-7 tracking-[-0.7px] text-[#17201C]">
+                    <h2 id="faq-active-heading" class="text-[22px] font-semibold leading-7 tracking-[-0.5px] text-[#17201C]">
                         All Questions
                     </h2>
-                    <p id="faq-visible-count" class="pt-1 text-[9.5px] leading-[14px] text-[#67736D]">
+                    <p id="faq-visible-count" class="pt-1 text-[12px] leading-[16px] text-[#67736D]">
                         {{ count($faqs) }} answers available
                     </p>
                 </div>
@@ -79,10 +79,10 @@
                     >
                         <summary class="flex min-h-[70px] cursor-pointer list-none items-center justify-between gap-4 px-[18px] py-[15px] transition hover:bg-[#FBFDFC] group-open:bg-[#FBFDFC] [&::-webkit-details-marker]:hidden">
                             <div class="flex flex-col gap-[5px]">
-                                <span class="text-[7.5px] font-bold uppercase leading-[11px] tracking-[0.6px] text-[#236B51]">
+                                <span class="text-[10.5px] font-bold uppercase leading-[14px] tracking-[0.7px] text-[#236B51]">
                                     {{ $faq['category_label'] }}
                                 </span>
-                                <span class="text-[11.5px] font-bold leading-[17px] text-[#29372F]">
+                                <span class="text-[15px] font-semibold leading-[22px] text-[#29372F]">
                                     {{ $faq['question'] }}
                                 </span>
                             </div>
@@ -93,7 +93,7 @@
                             </span>
                         </summary>
 
-                        <div class="px-[18px] pb-[18px] text-[10.5px] leading-[17px] text-[#67736D]">
+                        <div class="px-[18px] pb-[18px] text-[14px] leading-[22px] text-[#67736D]">
                             {!! $faq['answer'] !!}
                         </div>
                     </details>
@@ -102,12 +102,12 @@
 
             {{-- Empty Search State --}}
             <div id="faq-empty-state" class="mt-6 hidden rounded-[10px] border-[0.8px] border-[#E2E8E5] bg-white px-6 py-10 text-center">
-                <p class="text-[13px] font-semibold text-[#142019]">No matching questions found</p>
-                <p class="mt-1 text-[11px] text-[#67736D]">Try another keyword or switch back to All Questions.</p>
+                <p class="text-[15px] font-semibold text-[#142019]">No matching questions found</p>
+                <p class="mt-1 text-[13px] text-[#67736D]">Try another keyword or switch back to All Questions.</p>
                 <button
                     type="button"
                     id="faq-reset-btn"
-                    class="mt-4 inline-flex h-9 cursor-pointer items-center justify-center rounded-[8px] border-[0.8px] border-[#DCE3DF] bg-white px-4 text-[11.5px] font-semibold text-[#35433C] transition hover:bg-[#F7F9F8]"
+                    class="mt-4 inline-flex h-9 cursor-pointer items-center justify-center rounded-[8px] border-[0.8px] border-[#DCE3DF] bg-white px-4 text-[13px] font-semibold text-[#35433C] transition hover:bg-[#F7F9F8]"
                 >
                     Reset filter
                 </button>
