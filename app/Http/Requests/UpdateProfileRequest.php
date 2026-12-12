@@ -24,6 +24,8 @@ class UpdateProfileRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'min:2', 'max:255'],
+            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_avatar' => ['nullable', 'boolean'],
         ];
     }
 
@@ -38,6 +40,9 @@ class UpdateProfileRequest extends FormRequest
             'name.required' => 'Nama lengkap wajib diisi.',
             'name.min' => 'Nama lengkap minimal 2 karakter.',
             'name.max' => 'Nama lengkap maksimal 255 karakter.',
+            'avatar.image' => 'Foto profil harus berupa file gambar yang valid.',
+            'avatar.mimes' => 'Foto profil harus berformat JPG, JPEG, PNG, atau WebP.',
+            'avatar.max' => 'Ukuran foto profil maksimal 2 MB.',
         ];
     }
 }

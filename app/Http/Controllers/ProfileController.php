@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
@@ -32,11 +33,33 @@ class ProfileController extends Controller
     }
 
     /**
-     * Update the user's profile information (name only).
+     * Update the user's profile information and optional profile photo.
      */
     public function update(UpdateProfileRequest $request): RedirectResponse
     {
-        $request->user()->update($request->validated());
+        $user = $request->user();
+        $attributes = [
+            'name' => $request->validated('name'),
+        ];
+
+        $disk = Storage::disk('public');
+
+        if ($request->boolean('remove_avatar')) {
+            if ($user->avatar_path && $disk->exists($user->avatar_path)) {
+                $disk->delete($user->avatar_path);
+            }
+            $attributes['avatar_path'] = null;
+        } elseif ($request->hasFile('avatar')) {
+            $newPath = $request->file('avatar')->store('avatars', 'public');
+
+            if ($user->avatar_path && $user->avatar_path !== $newPath && $disk->exists($user->avatar_path)) {
+                $disk->delete($user->avatar_path);
+            }
+
+            $attributes['avatar_path'] = $newPath;
+        }
+
+        $user->update($attributes);
 
         return to_route('profile')
             ->with('success', 'Informasi profil berhasil diperbarui.');

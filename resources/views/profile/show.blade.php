@@ -7,12 +7,8 @@
         \App\Enums\UserRole::Admin => 'Administrator',
     };
 
-    $nameParts = explode(' ', trim($user->name));
-    $initials = mb_strtoupper(
-        count($nameParts) >= 2
-            ? mb_substr($nameParts[0], 0, 1) . mb_substr($nameParts[1], 0, 1)
-            : mb_substr($nameParts[0], 0, 2)
-    );
+    $initials = $user->initials();
+    $avatarUrl = $user->avatarUrl();
 @endphp
 
 <x-layouts.app title="My Profile" meta-description="Manage your personal information and account details on TwinBug.">
@@ -37,9 +33,10 @@
         {{-- ======================== HERO BANNER (#0D2D22) ======================== --}}
         <section class="mt-[26px] flex flex-col gap-6 rounded-[12px] bg-[#0D2D22] p-[23px] text-white lg:flex-row lg:items-center lg:justify-between">
             <div class="flex flex-col gap-[15px] sm:flex-row sm:items-center">
-                <div class="grid size-[76px] shrink-0 place-items-center rounded-full border-[0.8px] border-white/[0.14] bg-white/[0.09] text-[22px] font-bold text-[#A9C2B6]">
-                    {{ $initials }}
-                </div>
+                <x-user-avatar
+                    :user="$user"
+                    class="size-[76px] rounded-full border-[0.8px] border-white/[0.14] bg-white/[0.09] text-[22px] text-[#A9C2B6]"
+                />
                 <div>
                     <p class="text-[7.5px] font-bold uppercase leading-[11px] tracking-[0.675px] text-[#88B39E]">Account holder</p>
                     <h2 class="pt-[5px] text-[18px] font-normal leading-[27px] text-white">{{ $user->name }}</h2>
@@ -82,13 +79,62 @@
                 <div class="flex items-center justify-between border-b-[0.8px] border-[#E2E8E5] px-[18px] py-4">
                     <div>
                         <h2 class="text-[13px] font-normal leading-5 text-[#09090B]">Personal information</h2>
-                        <p class="pt-1 text-[9.5px] leading-[14px] text-[#67736D]">Update your display name and review your workspace details.</p>
+                        <p class="pt-1 text-[9.5px] leading-[14px] text-[#67736D]">Update your profile photo, display name, and review your workspace details.</p>
                     </div>
                 </div>
 
-                <form method="POST" action="{{ route('profile.update') }}" class="p-[18px] space-y-4">
+                <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="p-[18px] space-y-5">
                     @csrf
                     @method('PATCH')
+
+                    <input type="hidden" name="remove_avatar" id="remove-avatar-input" value="0">
+
+                    <div class="flex flex-col gap-4 rounded-[9px] border-[0.8px] border-[#E2E8E5] bg-[#FAFBFA] p-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="relative size-16 shrink-0">
+                                <img
+                                    id="avatar-preview-img"
+                                    src="{{ $avatarUrl ?? '' }}"
+                                    alt="{{ $user->name }}"
+                                    class="{{ $avatarUrl ? '' : 'hidden' }} size-16 rounded-full border-[0.8px] border-[#DBE2DE] object-cover"
+                                >
+                                <span
+                                    id="avatar-preview-initials"
+                                    class="{{ $avatarUrl ? 'hidden' : 'grid' }} size-16 place-items-center rounded-full border-[0.8px] border-[#DBE2DE] bg-[#E7F3ED] text-[18px] font-bold text-[#19513D]"
+                                >
+                                    {{ $initials }}
+                                </span>
+                            </div>
+                            <div>
+                                <p class="text-[11.5px] font-semibold text-[#142019]">Profile photo</p>
+                                <p class="pt-0.5 text-[9.5px] leading-[14px] text-[#67736D]">JPG, JPEG, PNG, or WebP. Maximum file size 2 MB.</p>
+                                @error('avatar')
+                                    <p class="pt-1 text-[10px] text-danger">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label for="avatar-input"
+                                class="inline-flex h-9 cursor-pointer items-center justify-center rounded-[8px] border-[0.8px] border-[#DCE3DF] bg-white px-3 text-[11.5px] font-semibold text-[#19513D] transition hover:bg-[#F2F8F5]">
+                                Upload photo
+                            </label>
+                            <input
+                                id="avatar-input"
+                                type="file"
+                                name="avatar"
+                                accept="image/jpeg,image/png,image/webp"
+                                class="sr-only"
+                            >
+                            <button
+                                type="button"
+                                id="remove-avatar-btn"
+                                class="{{ $avatarUrl ? 'inline-flex' : 'hidden' }} h-9 cursor-pointer items-center justify-center rounded-[8px] border-[0.8px] border-[#E8D5D5] bg-white px-3 text-[11.5px] font-semibold text-[#B43C3C] transition hover:bg-[#FDF4F4]"
+                            >
+                                Remove
+                            </button>
+                        </div>
+                    </div>
 
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <label class="flex flex-col gap-[6px]">
@@ -267,5 +313,46 @@
         </section>
 
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const avatarInput = document.getElementById('avatar-input');
+            const previewImg = document.getElementById('avatar-preview-img');
+            const previewInitials = document.getElementById('avatar-preview-initials');
+            const removeBtn = document.getElementById('remove-avatar-btn');
+            const removeInput = document.getElementById('remove-avatar-input');
+
+            if (!avatarInput || !previewImg || !previewInitials || !removeBtn || !removeInput) {
+                return;
+            }
+
+            avatarInput.addEventListener('change', (event) => {
+                const file = event.target.files?.[0];
+                if (!file) {
+                    return;
+                }
+
+                removeInput.value = '0';
+                const objectUrl = URL.createObjectURL(file);
+                previewImg.src = objectUrl;
+                previewImg.classList.remove('hidden');
+                previewInitials.classList.add('hidden');
+                previewInitials.classList.remove('grid');
+                removeBtn.classList.remove('hidden');
+                removeBtn.classList.add('inline-flex');
+            });
+
+            removeBtn.addEventListener('click', () => {
+                avatarInput.value = '';
+                removeInput.value = '1';
+                previewImg.src = '';
+                previewImg.classList.add('hidden');
+                previewInitials.classList.remove('hidden');
+                previewInitials.classList.add('grid');
+                removeBtn.classList.add('hidden');
+                removeBtn.classList.remove('inline-flex');
+            });
+        });
+    </script>
 
 </x-layouts.app>

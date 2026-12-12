@@ -545,9 +545,7 @@
                         <div class="rounded-xl border border-divider/60 bg-input/40 p-2.5">
                             <dt class="text-[10px] font-bold uppercase tracking-wider text-label">Pelapor</dt>
                             <dd class="mt-1 flex items-center gap-2">
-                                <span class="grid size-5 place-items-center rounded-full bg-slate-200 text-[9px] font-bold text-slate-800">
-                                    {{ mb_strtoupper(mb_substr($report->user?->name ?? '?', 0, 1)) }}
-                                </span>
+                                <x-user-avatar :user="$report->user" class="size-5 rounded-full bg-slate-200 text-[9px] text-slate-800" />
                                 <div>
                                     <span class="block font-semibold text-ink">{{ $report->user?->name ?? 'Anonim' }}</span>
                                     <span class="block text-[10px] text-label">{{ $report->user?->role?->label() ?? 'Reporter' }}</span>

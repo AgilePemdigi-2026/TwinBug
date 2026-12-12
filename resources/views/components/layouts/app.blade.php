@@ -224,9 +224,7 @@
                     </div>
 
                     <div class="mt-[14px] flex items-center gap-[9px] border-t-[0.8px] border-[#E2E8E5] px-1 pt-[15px]">
-                        <span class="grid size-[34px] shrink-0 place-items-center rounded-full bg-[#DCECE4] text-[11px] font-bold text-[#19513D]">
-                            {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 2)) }}
-                        </span>
+                        <x-user-avatar :user="auth()->user()" class="size-[34px] rounded-full bg-[#DCECE4] text-[11px] text-[#19513D]" />
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-[12.5px] font-bold leading-[19px] text-[#09090B]">{{ auth()->user()->name }}</p>
                             <p class="truncate text-[10.5px] leading-4 text-[#67736D]">{{ auth()->user()->role->label() }}</p>
@@ -256,9 +254,7 @@
                         <x-auth.icon name="alert" class="size-[19px]" />
                     </a>
                     <a href="{{ route('profile') }}" class="flex items-center gap-[9px] px-[3px] py-[2px]" aria-label="Open profile">
-                        <span class="grid size-[34px] place-items-center rounded-full bg-[#DCECE4] text-[11px] font-bold text-[#19513D]">
-                            {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 2)) }}
-                        </span>
+                        <x-user-avatar :user="auth()->user()" class="size-[34px] rounded-full bg-[#DCECE4] text-[11px] text-[#19513D]" />
                         <span class="hidden text-left sm:block">
                             <span class="block text-[12px] font-bold leading-[18px] text-[#24302A]">{{ auth()->user()->name }}</span>
                             <span class="block text-[10px] leading-[15px] text-[#59655F]">{{ auth()->user()->role->label() }}</span>
@@ -317,10 +313,7 @@
 
                     <a href="{{ route('profile') }}"
                         class="flex items-center gap-2.5 rounded-xl border border-divider/80 bg-white px-2 py-1 pr-3 shadow-xs transition hover:border-slate-300 hover:bg-input/50">
-                        <span
-                            class="grid size-7 place-items-center rounded-lg bg-sage-100 text-sage-700 text-xs font-bold shadow-2xs">
-                            {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 2)) }}
-                        </span>
+                        <x-user-avatar :user="auth()->user()" class="size-7 rounded-lg bg-sage-100 text-xs text-sage-700 shadow-2xs" />
                         <div>
                             <p class="text-xs font-semibold leading-none text-ink">{{ auth()->user()->name }}</p>
                             <p class="mt-0.5 text-[10px] leading-none text-label">{{ auth()->user()->role->label() }}</p>

@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -128,5 +130,106 @@ class ProfileTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors('password');
+    }
+
+    public function test_user_can_upload_profile_photo_and_update_name(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create(['role' => UserRole::Reporter]);
+        $file = UploadedFile::fake()->image('avatar.png', 300, 300);
+
+        $response = $this->actingAs($user)->patch(route('profile.update'), [
+            'name' => 'Updated Name',
+            'avatar' => $file,
+        ]);
+
+        $response->assertRedirect(route('profile'));
+        $response->assertSessionHasNoErrors();
+
+        $user->refresh();
+
+        $this->assertSame('Updated Name', $user->name);
+        $this->assertNotNull($user->avatar_path);
+        $this->assertStringStartsWith('avatars/', $user->avatar_path);
+        Storage::disk('public')->assertExists($user->avatar_path);
+
+        $this->actingAs($user)
+            ->get(route('profile'))
+            ->assertStatus(200)
+            ->assertSee($user->avatarUrl(), false);
+    }
+
+    public function test_uploading_new_profile_photo_deletes_previous_photo(): void
+    {
+        Storage::fake('public');
+
+        $oldFile = UploadedFile::fake()->image('old.jpg')->store('avatars', 'public');
+        $user = User::factory()->create([
+            'role' => UserRole::Developer,
+            'avatar_path' => $oldFile,
+        ]);
+
+        $newFile = UploadedFile::fake()->image('new.webp', 200, 200);
+
+        $response = $this->actingAs($user)->patch(route('profile.update'), [
+            'name' => $user->name,
+            'avatar' => $newFile,
+        ]);
+
+        $response->assertRedirect(route('profile'));
+
+        $user->refresh();
+
+        Storage::disk('public')->assertMissing($oldFile);
+        Storage::disk('public')->assertExists($user->avatar_path);
+    }
+
+    public function test_user_can_remove_profile_photo(): void
+    {
+        Storage::fake('public');
+
+        $existingPath = UploadedFile::fake()->image('avatar.png')->store('avatars', 'public');
+        $user = User::factory()->create([
+            'role' => UserRole::Reporter,
+            'avatar_path' => $existingPath,
+        ]);
+
+        $response = $this->actingAs($user)->patch(route('profile.update'), [
+            'name' => $user->name,
+            'remove_avatar' => true,
+        ]);
+
+        $response->assertRedirect(route('profile'));
+
+        $user->refresh();
+
+        $this->assertNull($user->avatar_path);
+        Storage::disk('public')->assertMissing($existingPath);
+    }
+
+    public function test_user_cannot_upload_invalid_or_oversized_profile_photo(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create(['role' => UserRole::Reporter]);
+
+        $invalidFile = UploadedFile::fake()->create('document.pdf', 100, 'application/pdf');
+        $this->actingAs($user)
+            ->patch(route('profile.update'), [
+                'name' => $user->name,
+                'avatar' => $invalidFile,
+            ])
+            ->assertSessionHasErrors('avatar');
+
+        $oversizedFile = UploadedFile::fake()->image('huge.png')->size(3072);
+        $this->actingAs($user)
+            ->patch(route('profile.update'), [
+                'name' => $user->name,
+                'avatar' => $oversizedFile,
+            ])
+            ->assertSessionHasErrors('avatar');
+
+        $this->assertNull($user->fresh()->avatar_path);
     }
 }

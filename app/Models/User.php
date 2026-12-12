@@ -15,6 +15,7 @@ use Illuminate\Notifications\Notifiable;
 #[Fillable([
     'name',
     'email',
+    'avatar_path',
     'role',
     'application_id',
     'password',
@@ -61,5 +62,31 @@ class User extends Authenticatable
     public function bugReports(): HasMany
     {
         return $this->hasMany(BugReport::class);
+    }
+
+    /**
+     * Get the public URL for the user's profile photo, if set.
+     */
+    public function avatarUrl(): ?string
+    {
+        if (! $this->avatar_path) {
+            return null;
+        }
+
+        return asset('storage/'.$this->avatar_path);
+    }
+
+    /**
+     * Get up to two uppercase initials derived from the user's name.
+     */
+    public function initials(): string
+    {
+        $parts = preg_split('/\s+/', trim($this->name)) ?: [];
+
+        if (count($parts) >= 2 && $parts[0] !== '' && $parts[1] !== '') {
+            return mb_strtoupper(mb_substr($parts[0], 0, 1).mb_substr($parts[1], 0, 1));
+        }
+
+        return mb_strtoupper(mb_substr($parts[0] ?? '?', 0, 2));
     }
 }

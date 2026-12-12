@@ -82,9 +82,7 @@
             </div>
 
             <div class="mt-[14px] flex items-center gap-[9px] border-t-[0.8px] border-[#E2E8E5] px-1 pt-[15px]">
-                <span class="grid size-[34px] shrink-0 place-items-center rounded-full bg-[#DCECE4] text-[11px] font-bold text-[#19513D]">
-                    {{ mb_strtoupper(mb_substr($user->name, 0, 2)) }}
-                </span>
+                <x-user-avatar :user="$user" class="size-[34px] rounded-full bg-[#DCECE4] text-[11px] text-[#19513D]" />
                 <div class="min-w-0 flex-1">
                     <p class="truncate text-[12.5px] font-bold leading-[19px] text-[#09090B]">{{ $user->name }}</p>
                     <p class="truncate text-[10.5px] leading-4 text-[#67736D]">{{ $user->role->label() }}</p>
@@ -116,9 +114,7 @@
                     <x-auth.icon name="alert" class="size-[19px]" />
                 </a>
                 <a href="{{ route('profile') }}" class="flex items-center gap-[9px] px-[3px] py-[2px]">
-                    <span class="grid size-[34px] place-items-center rounded-full bg-[#DCECE4] text-[11px] font-bold text-[#19513D]">
-                        {{ mb_strtoupper(mb_substr($user->name, 0, 2)) }}
-                    </span>
+                    <x-user-avatar :user="$user" class="size-[34px] rounded-full bg-[#DCECE4] text-[11px] text-[#19513D]" />
                     <span class="hidden text-left sm:block">
                         <span class="block text-[12px] font-bold leading-[18px] text-[#24302A]">{{ $user->name }}</span>
                         <span class="block text-[10px] leading-[15px] text-[#59655F]">{{ $user->role->label() }}</span>
