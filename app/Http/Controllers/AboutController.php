@@ -20,6 +20,9 @@ class AboutController extends Controller
                 'github' => 'https://github.com/AbdulHakimFaturR',
                 'username' => 'AbdulHakimFaturR',
                 'initials' => 'AH',
+                'avatar' => 'https://github.com/AbdulHakimFaturR.png?size=400',
+                'bio' => 'Coordinates sprint planning, backlog prioritization, team alignment, and ensures product milestones stay on track.',
+                'skills' => ['Agile & Scrum', 'Product Strategy', 'QA Review'],
             ],
             [
                 'name' => 'Ivan Raditya Prisetyo',
@@ -28,6 +31,9 @@ class AboutController extends Controller
                 'github' => 'https://github.com/Ivan-Raditya',
                 'username' => 'Ivan-Raditya',
                 'initials' => 'IR',
+                'avatar' => 'https://github.com/Ivan-Raditya.png?size=400',
+                'bio' => 'Builds end-to-end Laravel features, automated deployment pipelines, and integrates the multimodal duplicate detection flow.',
+                'skills' => ['Laravel', 'CI/CD', 'System Integration'],
             ],
             [
                 'name' => 'Isa Jahwa Fatimiyah',
@@ -36,6 +42,9 @@ class AboutController extends Controller
                 'github' => 'https://github.com/isajahwa',
                 'username' => 'isajahwa',
                 'initials' => 'IJ',
+                'avatar' => 'https://github.com/isajahwa.png?size=400',
+                'bio' => 'Crafts responsive Tailwind CSS interfaces, accessible component systems, and seamless authentication & OTP flows.',
+                'skills' => ['Tailwind CSS', 'Blade UI', 'Auth & UX'],
             ],
             [
                 'name' => 'Muhammad Fikhlas Hakim Arya Maulana',
@@ -44,6 +53,9 @@ class AboutController extends Controller
                 'github' => 'https://github.com/fikhlassm',
                 'username' => 'fikhlassm',
                 'initials' => 'MF',
+                'avatar' => 'https://github.com/fikhlassm.png?size=400',
+                'bio' => 'Architects database schemas, role-based access control, API security, and reliable bug report processing services.',
+                'skills' => ['PHP 8.5', 'Security', 'Database Design'],
             ],
         ];
 
